@@ -1,99 +1,108 @@
 <div dir="rtl" align="right">
 
-<div align="center">
+<p align="center">
+  <img src="docs/banner.svg" alt="speedthree — مانیتورینگ زنده شبکه، فایروال WFP و مدیریت DNS ویندوز" width="100%" />
+</p>
 
-# speedthree
+<p align="center">
 
-نرم‌افزار سبک و بومی ویندوز برای مانیتورینگ زنده شبکه، ثبت تاریخچه مصرف اینترنت به تفکیک برنامه، فایروال WFP و مدیریت DNS — ساخته‌شده با `.NET Framework 4.8` و بدون هیچ وابستگی خارجی.
+[![CI](https://github.com/0003-team/speed3/actions/workflows/ci.yml/badge.svg)](https://github.com/0003-team/speed3/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/0003-team/speed3?style=flat-square&color=10B981&label=Download)](https://github.com/0003-team/speed3/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square)](https://github.com/0003-team/speed3/releases/latest)
+[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-38BDF8?style=flat-square)](LICENSE)
+[![Support](https://img.shields.io/badge/Support-Donate-F43F5E?style=flat-square&logo=heart&logoColor=white)](https://daramet.com/aliziaee1382)
 
-[English](README.md) · [فارسی](README.fa.md) · [دانلود آخرین نسخه](https://github.com/0003-team/speed3/releases)
+</p>
 
-</div>
+# speedthree — ابزار بومی و سبک مدیریت شبکه ویندوز
 
----
+**مانیتورینگ زنده دانلود/آپلود، ثبت تاریخچه مصرف هر برنامه، فایروال سطح کرنل (WFP) و تغییر/تست سرعت DNS — ساخته‌شده با `.NET Framework 4.8` بدون هیچ وابستگی خارجی.**
 
-## دانلود
-
-از صفحه [GitHub Releases](https://github.com/0003-team/speed3/releases/latest) یکی از دو نسخه را دانلود کنید:
-
-- **`speedthree-Setup.exe`** — نسخه نصب‌شونده استاندارد ویندوز (شورتکات منوی Start، آیکون دسکتاپ اختیاری، اجرای خودکار اختیاری و Uninstall تمیز).
-- **`speedthree-portable.zip`** / **`speedthree.exe`** — نسخه پرتابل تک‌فایلی (بدون نیاز به نصب).
-- **`SHA256SUMS.txt`** — هش‌های SHA-256 برای بررسی صحت فایل دانلودشده.
-
-> **توضیح درباره SmartScreen و آنتی‌ویروس:** فایل‌های خروجی فعلاً بدون امضای دیجیتال تجاری (Code Signing) منتشر می‌شوند. چون برنامه مستقیم با APIهای شبکه، فایروال WFP و تنظیمات DNS کار می‌کند، ممکن است Windows SmartScreen یا برخی آنتی‌ویروس‌ها هشدار کاذب (False Positive) نمایش دهند. می‌توانید صحت فایل را با `SHA256SUMS.txt` مقایسه کنید یا سورس را بررسی و مستقیم با `build.bat` بیلد بگیرید.
+🇬🇧 [English](README.md) · 🇮🇷 فارسی
 
 ---
 
-## تصاویر محیط برنامه
+## پیش‌نمایش محیط برنامه
 
-| داشبورد زنده | تاریخچه مصرف | فایروال WFP |
-| :---: | :---: | :---: |
-| ![داشبورد](docs/screenshots/fa/dashboard-dark.png) | ![تاریخچه](docs/screenshots/fa/history.png) | ![فایروال](docs/screenshots/fa/firewall.png) |
+<p align="center">
+  <img src="docs/screenshots/en/dashboard-dark.png" alt="داشبورد زنده شبکه speedthree" width="100%" />
+</p>
 
----
-
-## قابلیت‌ها
-
-- **داشبورد زنده شبکه:** نمایش لحظه‌ای سرعت دانلود و آپلود با نمودار دوخطی، اوج سرعت، تعداد سوکت‌های TCP/UDP، مصرف CPU/RAM و لیست پروسه‌های فعال به همراه جستجو و منوی راست‌کلیک.
-- **ویجت شناور روی تسک‌بار:** نوار کوچک و همیشه در دسترس کنار تسک‌بار برای مشاهده سرعت لحظه‌ای.
-- **تاریخچه آفلاین مصرف:** ثبت خودکار مصرف اینترنت به تفکیک هر برنامه در بازه‌های ۲۴ ساعت، ۷ روز، ۳۰ روز و کل (بر اساس تقویم میلادی)، گزارش تک‌برنامه، مقایسه چند برنامه، گزارش بازه تاریخی دلخواه و خروجی CSV.
-- **فایروال اختصاصی برنامه‌ها (WFP):** مسدودسازی یا رفع انسداد اینترنت هر فایل `.exe` در سطح سیستم‌عامل (نیازمند دسترسی ادمین).
-- **مدیریت و تست سرعت DNS:** تغییر DNS کارت شبکه از لیست آماده یا سفارشی، جلوگیری از نشت DNS در IPv6، بنچمارک هم‌زمان، تست دامنه و پاکسازی کش DNS.
-- **بررسی آی‌پی عمومی (My IP):** نمایش IP عمومی، موقعیت جغرافیایی، ISP/ASN و وضعیت اتصال از طریق HTTPS.
-- **بررسی خودکار بروزرسانی از گیتهاب:** چک کردن آخرین نسخه منتشرشده در `0003-team/speed3` هنگام شروع برنامه و به صورت دستی از بخش **تنظیمات**.
-- **دوزبانه و تم‌پذیر:** رابط کاربری فارسی و انگلیسی، تم تاریک و روشن (همراه با نوار عنوان تاریک DWM)، جلوگیری از اجرای هم‌زمان چند نسخه و اجرای بی‌صدا در Startup ویندوز (`--minimized`).
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/en/history.png" alt="تاریخچه مصرف اینترنت برنامه‌ها" width="100%" /></td>
+    <td width="50%"><img src="docs/screenshots/en/dns.png" alt="مدیریت و تست سرعت DNS" width="100%" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/en/firewall.png" alt="فایروال اختصاصی برنامه‌ها WFP" width="82%" /></td>
+  </tr>
+</table>
 
 ---
 
-## پیش‌نیازها
+## دانلود نسخه آماده ویندوز (بدون نیاز به برنامه‌نویسی)
 
-- ویندوز ۱۰ یا ۱۱
-- `.NET Framework 4.8` (به صورت پیش‌فرض روی ویندوز نصب است)
-- دسترسی **Administrator** فقط برای تغییر قوانین فایروال، تغییر DNS، بستن اتصالات فعال TCP و خواندن سرعت دقیق هر اتصال (TCP EStats) لازم است.
+آخرین نسخه آماده را مستقیم از بخش **[Releases گیت‌هاب](https://github.com/0003-team/speed3/releases/latest)** دانلود کنید:
+
+| نوع نسخه | فایل دانلودی | توضیح |
+| :--- | :--- | :--- |
+| **نصاب ویندوز** | `speedthree-Setup.exe` | میانبر منوی استارت، گزینه آیکون دسکتاپ، اجرای خودکار بی‌صدا و حذف تمیز |
+| **نسخه پرتابل** | `speedthree-portable.zip` / `speedthree.exe` | اجرای مستقیم بدون نیاز به نصب |
+| **بررسی سلامت فایل** | `SHA256SUMS.txt` | کدهای SHA256 برای اطمینان از سالم بودن فایل |
+
+> **هشدار SmartScreen / آنتی‌ویروس:** به دلیل نداشتن امضای دیجیتال تجاری و تعامل مستقیم با APIهای سطح پایین شبکه، فایروال WFP و DNS، ممکن است ویندوز یا برخی آنتی‌ویروس‌ها هشدار کاذب (False Positive) نشان دهند. می‌توانید فایل را با `SHA256SUMS.txt` بررسی کنید یا مستقیم از سورس با `build.bat` بسازید.
+
+---
+
+## امکانات اصلی
+
+* **داشبورد زنده شبکه:** نمایش لحظه‌ای سرعت دانلود/آپلود با نمودار دوخطی، اوج سرعت، تعداد سوکت‌های TCP/UDP، مصرف CPU/RAM و لیست برنامه‌های فعال همراه با جستجو و منوی راست‌کلیک.
+* **ویجت شناور روی تسک‌بار:** نوار کوچک و همیشه در دسترس کنار تسک‌بار برای دیدن سرعت لحظه‌ای.
+* **تاریخچه آفلاین مصرف:** ثبت خودکار مصرف اینترنت به تفکیک برنامه (۲۴ ساعت / ۷ روز / ۳۰ روز / کل)، گزارش تک‌برنامه، مقایسه چند برنامه، بازه زمانی دلخواه و خروجی CSV.
+* **فایروال اختصاصی برنامه‌ها (WFP):** مسدودسازی یا رفع انسداد اینترنت هر فایل `.exe` در سطح کرنل ویندوز (نیازمند دسترسی ادمین).
+* **مدیریت و تست سرعت DNS:** تغییر سریع DNS (شکن، رادار گیم، ۴۰۳، الکترو، بگذر، کلودفلر، گوگل، کوآد۹ و سفارشی)، بنچمارک هم‌زمان، تست دامنه و پاک‌سازی کش DNS.
+* **بررسی آی‌پی عمومی (My IP):** نمایش IP عمومی، موقعیت جغرافیایی، ISP/ASN و وضعیت اتصال روی HTTPS.
+* **بررسی خودکار آپدیت + دوزبانه:** چک کردن خودکار ریلیز جدید از `0003-team/speed3`، پشتیبانی فارسی/انگلیسی و تم تاریک/روشن.
 
 ---
 
 ## بیلد از سورس
 
-بدون نیاز به نصب Visual Studio یا پکیج NuGet، فقط فایل زیر را اجرا کنید:
+بدون نیاز به Visual Studio یا پکیج NuGet، فقط فایل `build.bat` را اجرا کنید:
+
+<div dir="ltr" align="left">
 
 ```bat
 build.bat
 ```
 
-این اسکریپت سورس داخل `src\` را با کامپایلر داخلی `csc.exe` (C# 5) همراه با `app.manifest` و `logo.ico` کامپایل می‌کند و `speedthree.exe` می‌سازد. همچنین می‌توانید فایل `speedthree.csproj` را در Visual Studio باز کنید.
-
-برای ساخت نسخه نصب‌شونده روی سیستم خودتان، [Inno Setup 6](https://jrsoftware.org/isinfo.php) را نصب و اجرا کنید:
-
-```bat
-"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=2026.12.20 installer\speedthree.iss
-```
+</div>
 
 ---
 
-## انتشار نسخه جدید در گیتهاب (Release)
+## حمایت و دونیت
 
-ورک‌فلو `.github/workflows/release.yml` (در کنار `ci.yml` برای بررسی Push و PR) طوری تنظیم شده که با پوش کردن هر تگ با پیشوند `v`، به‌صورت خودکار نسخه را در `AssemblyInfo.cs` ثبت کند، `speedthree.exe` و `speedthree-portable.zip` و `speedthree-Setup.exe` و `SHA256SUMS.txt` را بسازد و در بخش **Releases** منتشر کند:
+<p align="center">
+  <a href="https://daramet.com/aliziaee1382" target="_blank" rel="noopener noreferrer">
+    <img src="docs/donate-banner.jpg" alt="حمایت از تیم 0003" width="100%" />
+  </a>
+</p>
 
-```bash
-git tag v2026.12.20
-git push origin v2026.12.20
-```
+## لینک‌ها
+
+<div align="center" dir="ltr">
+
+[![Website](https://img.shields.io/badge/Website-speed.ali0003.ir-38BDF8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://speed.ali0003.ir)
+[![Telegram](https://img.shields.io/badge/Telegram-zerozerozerotreebot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/zerozerozerotreebot)
+[![Instagram](https://img.shields.io/badge/Instagram-te0003am-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/te0003am)
+[![Support](https://img.shields.io/badge/Support-Daramet-F43F5E?style=for-the-badge&logo=heart&logoColor=white)](https://daramet.com/aliziaee1382)
+
+</div>
 
 ---
 
 ## لایسنس
 
 این پروژه تحت لایسنس **BSD-3-Clause** منتشر می‌شود — فایل [LICENSE](LICENSE) را ببینید. حفظ نام و اعلان حق نشر سازنده اصلی (`0003`) الزامی است.
-
----
-
-## لینک‌ها
-
-- گیتهاب: https://github.com/0003-team/speed3
-- وب‌سایت: https://speed.ali0003.ir
-- تلگرام: https://t.me/zerozerozerotreebot
-- اینستاگرام: https://instagram.com/te0003am
-- حمایت مالی: https://daramet.com/aliziaee1382
 
 </div>
