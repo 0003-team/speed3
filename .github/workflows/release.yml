@@ -1,0 +1,105 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ($tag.StartsWith("v")) {
+            $ver = $tag.Substring(1)
+          } else {
+            $ver = "2026.12.20"
+          }
+          $parts = $ver.Split('.')
+          $numericParts = @()
+          for ($i = 0; $i -lt 4; $i++) {
+            if ($i -lt $parts.Length -and ($parts[$i] -match '^\d+$')) {
+              $numericParts += $parts[$i]
+            } else {
+              $numericParts += "0"
+            }
+          }
+          $asmVer = ($numericParts -join '.')
+          $infoPath = "src\Properties\AssemblyInfo.cs"
+          $content = Get-Content -Path $infoPath -Raw -Encoding UTF8
+          $content = $content -replace 'AssemblyVersion\(".*?"\)', "AssemblyVersion(`"$asmVer`")"
+          $content = $content -replace 'AssemblyFileVersion\(".*?"\)', "AssemblyFileVersion(`"$asmVer`")"
+          $content = $content -replace 'AssemblyInformationalVersion\(".*?"\)', "AssemblyInformationalVersion(`"$ver`")"
+          Set-Content -Path $infoPath -Value $content -Encoding UTF8 -NoNewline
+          "app_version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Set version: informational=$ver, assembly=$asmVer"
+
+      - name: Build speedthree.exe
+        shell: cmd
+        run: |
+          call build.bat
+          if not exist speedthree.exe exit /b 1
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path "dist" -Force | Out-Null
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) {
+            $found = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($found) { $iscc = $found.Source }
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler (ISCC.exe) not found."
+          }
+          & $iscc "/DMyAppVersion=${{ steps.ver.outputs.app_version }}" "installer\speedthree.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package portable artifacts and checksums
+        shell: pwsh
+        run: |
+          Copy-Item "speedthree.exe" -Destination "dist\speedthree.exe" -Force
+          Compress-Archive -Path "speedthree.exe" -DestinationPath "dist\speedthree-portable.zip" -Force
+
+          $hashes = @()
+          foreach ($file in @("dist\speedthree-Setup.exe", "dist\speedthree.exe", "dist\speedthree-portable.zip")) {
+            if (Test-Path $file) {
+              $h = (Get-FileHash -Path $file -Algorithm SHA256).Hash.ToLower()
+              $name = Split-Path -Path $file -Leaf
+              $hashes += "$h  $name"
+            }
+          }
+          Set-Content -Path "dist\SHA256SUMS.txt" -Value ($hashes -join "`r`n") -Encoding ASCII
+          Get-Content "dist\SHA256SUMS.txt"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: speedthree-windows
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/speedthree-Setup.exe
+            dist/speedthree.exe
+            dist/speedthree-portable.zip
+            dist/SHA256SUMS.txt

@@ -1,0 +1,24 @@
+# Compiled outputs & release artifacts
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.zip
+SHA256SUMS.txt
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Temporary & OS files
+*.log
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
