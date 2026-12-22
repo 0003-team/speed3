@@ -12,6 +12,6 @@ using System.Runtime.InteropServices;
 
 [assembly: ComVisible(false)]
 
-[assembly: AssemblyVersion("2026.12.20.0")]
-[assembly: AssemblyFileVersion("2026.12.20.0")]
-[assembly: AssemblyInformationalVersion("2026.12.20")]
+[assembly: AssemblyVersion("2026.12.22.0")]
+[assembly: AssemblyFileVersion("2026.12.22.0")]
+[assembly: AssemblyInformationalVersion("2026.12.22")]

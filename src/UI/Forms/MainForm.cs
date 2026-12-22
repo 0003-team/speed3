@@ -459,10 +459,7 @@ namespace SpeedThree
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (this.WindowState == FormWindowState.Minimized)
-            {
-                this.Hide();
-            }
+            if (this.WindowState == FormWindowState.Minimized) return;
             UpdateAllResponsiveLayouts();
             if (masterLayout != null) masterLayout.Invalidate(true);
         }
