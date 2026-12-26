@@ -16,6 +16,7 @@ namespace SpeedThree
         private Action onOpenMainAction;
         public bool IsLocked { get; set; }
         private ToolStripMenuItem itemLock;
+        private ToolStripMenuItem itemAutoHideFullscreen;
         private ToolStripMenuItem mSnapLeft;
         private ToolStripMenuItem mSnapCenter;
         private ToolStripMenuItem mSnapRight;
@@ -30,6 +31,33 @@ namespace SpeedThree
         private ThemePalette currentTheme = ThemePalette.Light();
         private float lastDlKb = 0;
         private float lastUlKb = 0;
+        private bool autoHideFullscreen = true;
+        private bool hiddenByUser = false;
+        private bool hiddenByFullscreen = false;
+        private readonly System.Text.StringBuilder fgClassBuffer = new System.Text.StringBuilder(64);
+
+        public bool IsUserVisible { get { return !hiddenByUser; } }
+
+        public void ShowByUser()
+        {
+            hiddenByUser = false;
+            hiddenByFullscreen = false;
+            if (!this.Visible) this.Show();
+            if (IsLocked) ReassertPosition();
+        }
+
+        public void HideByUser()
+        {
+            hiddenByUser = true;
+            hiddenByFullscreen = false;
+            if (this.Visible) this.Hide();
+        }
+
+        public void ToggleByUser()
+        {
+            if (hiddenByUser) ShowByUser();
+            else HideByUser();
+        }
 
         protected override bool ShowWithoutActivation
         {
@@ -121,6 +149,9 @@ namespace SpeedThree
             itemLock = new ToolStripMenuItem(IsLocked ? I18n.T("✓ قفل موقعیت", "✓ Lock Position") : I18n.T("قفل موقعیت", "Lock Position"));
             itemLock.Click += delegate { ToggleLock(); };
 
+            itemAutoHideFullscreen = new ToolStripMenuItem(GetAutoHideMenuText());
+            itemAutoHideFullscreen.Click += delegate { ToggleAutoHideFullscreen(); };
+
             mSnapLeft = new ToolStripMenuItem(I18n.T("چسباندن: سمت چپ تسک‌بار (استارت)", "Snap: Taskbar Left (Start / Search)"));
             mSnapLeft.Click += delegate { SnapToTaskbarLeft(); };
 
@@ -134,9 +165,10 @@ namespace SpeedThree
             mOpen.Click += delegate { if (onOpenMainAction != null) onOpenMainAction(); };
 
             mHide = new ToolStripMenuItem(I18n.T("مخفی کردن ویجت تسک‌بار", "Hide Taskbar Widget"));
-            mHide.Click += delegate { this.Hide(); };
+            mHide.Click += delegate { HideByUser(); };
 
             menu.Items.Add(itemLock);
+            menu.Items.Add(itemAutoHideFullscreen);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(mSnapLeft);
             menu.Items.Add(mSnapCenter);
@@ -179,7 +211,8 @@ namespace SpeedThree
             watchdogTimer = new System.Windows.Forms.Timer();
             watchdogTimer.Interval = 500;
             watchdogTimer.Tick += delegate {
-                if (IsLocked && this.Visible && (widgetMenu == null || !widgetMenu.Visible))
+                UpdateFullscreenAutoHide();
+                if (IsLocked && this.Visible && !hiddenByFullscreen && !hiddenByUser && (widgetMenu == null || !widgetMenu.Visible))
                 {
                     ReassertPosition();
                 }
@@ -202,6 +235,13 @@ namespace SpeedThree
                         object objX = key.GetValue("WidgetX");
                         object objY = key.GetValue("WidgetY");
                         object objLocked = key.GetValue("WidgetLocked");
+                        object objAutoHide = key.GetValue("WidgetAutoHideFullscreen");
+
+                        if (objAutoHide != null)
+                        {
+                            autoHideFullscreen = Convert.ToInt32(objAutoHide) == 1;
+                            if (itemAutoHideFullscreen != null) itemAutoHideFullscreen.Text = GetAutoHideMenuText();
+                        }
 
                         if (objLocked != null)
                         {
@@ -238,6 +278,7 @@ namespace SpeedThree
                     {
                         key.SetValue("WidgetCustom", isCustomPosition ? 1 : 0);
                         key.SetValue("WidgetLocked", IsLocked ? 1 : 0);
+                        key.SetValue("WidgetAutoHideFullscreen", autoHideFullscreen ? 1 : 0);
                         if (isCustomPosition && customPosition.HasValue)
                         {
                             key.SetValue("WidgetX", customPosition.Value.X);
@@ -256,6 +297,62 @@ namespace SpeedThree
             {
                 customPosition = this.Location;
                 isCustomPosition = true;
+            }
+        }
+
+        private string GetAutoHideMenuText()
+        {
+            return autoHideFullscreen
+                ? I18n.T("✓ مخفی خودکار در تمام‌صفحه", "✓ Auto-Hide in Fullscreen")
+                : I18n.T("مخفی خودکار در تمام‌صفحه", "Auto-Hide in Fullscreen");
+        }
+
+        private void ToggleAutoHideFullscreen()
+        {
+            autoHideFullscreen = !autoHideFullscreen;
+            if (itemAutoHideFullscreen != null) itemAutoHideFullscreen.Text = GetAutoHideMenuText();
+            if (!autoHideFullscreen && hiddenByFullscreen)
+            {
+                hiddenByFullscreen = false;
+                if (!hiddenByUser)
+                {
+                    if (!this.Visible) this.Show();
+                    if (IsLocked) ReassertPosition();
+                }
+            }
+            SavePosition();
+        }
+
+        private void UpdateFullscreenAutoHide()
+        {
+            if (hiddenByUser) return;
+            if (widgetMenu != null && widgetMenu.Visible) return;
+
+            if (!autoHideFullscreen)
+            {
+                if (hiddenByFullscreen)
+                {
+                    hiddenByFullscreen = false;
+                    if (!this.Visible) this.Show();
+                    if (IsLocked) ReassertPosition();
+                }
+                return;
+            }
+
+            if (!this.IsHandleCreated) return;
+            Screen targetScreen = Screen.FromHandle(this.Handle);
+            bool isFs = NativeMethods.IsFullscreenActiveOnScreen(targetScreen, this.Handle, fgClassBuffer);
+
+            if (isFs && !hiddenByFullscreen)
+            {
+                hiddenByFullscreen = true;
+                if (this.Visible) this.Hide();
+            }
+            else if (!isFs && hiddenByFullscreen)
+            {
+                hiddenByFullscreen = false;
+                if (!this.Visible) this.Show();
+                if (IsLocked) ReassertPosition();
             }
         }
 
@@ -417,7 +514,7 @@ namespace SpeedThree
 
             UpdateSpeedColors();
 
-            if (IsLocked && (widgetMenu == null || !widgetMenu.Visible))
+            if (IsLocked && this.Visible && !hiddenByFullscreen && !hiddenByUser && (widgetMenu == null || !widgetMenu.Visible))
             {
                 ReassertPosition();
             }
@@ -464,6 +561,7 @@ namespace SpeedThree
         public void ApplyLanguage()
         {
             if (itemLock != null) itemLock.Text = IsLocked ? I18n.T("✓ قفل موقعیت", "✓ Lock Position") : I18n.T("قفل موقعیت", "Lock Position");
+            if (itemAutoHideFullscreen != null) itemAutoHideFullscreen.Text = GetAutoHideMenuText();
             if (mSnapLeft != null) mSnapLeft.Text = I18n.T("چسباندن: سمت چپ تسک‌بار (استارت)", "Snap: Taskbar Left (Start / Search)");
             if (mSnapCenter != null) mSnapCenter.Text = I18n.T("چسباندن: وسط تسک‌بار", "Snap: Taskbar Center");
             if (mSnapRight != null) mSnapRight.Text = I18n.T("چسباندن: سمت راست تسک‌بار (کنار ساعت)", "Snap: Taskbar Right (Next to Tray)");

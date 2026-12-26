@@ -343,7 +343,7 @@ namespace SpeedThree
 
             trayItemWidget = new ToolStripMenuItem(I18n.T("تغییر وضعیت ویجت تسک‌بار", "Toggle Taskbar Widget"));
             trayItemWidget.Click += delegate {
-                if (taskbarWidget.Visible) taskbarWidget.Hide(); else taskbarWidget.Show();
+                if (taskbarWidget != null) taskbarWidget.ToggleByUser();
             };
 
             trayItemExit = new ToolStripMenuItem(I18n.T("خروج از برنامه", "Exit Application"));
@@ -850,7 +850,7 @@ namespace SpeedThree
             btnToggleWidget.Padding = new Padding(8, 2, 8, 2);
             btnToggleWidget.Margin = new Padding(0, 3, 5, 0);
             btnToggleWidget.Click += delegate {
-                if (taskbarWidget.Visible) taskbarWidget.Hide(); else taskbarWidget.Show();
+                if (taskbarWidget != null) taskbarWidget.ToggleByUser();
             };
             pnlTopRight.Controls.Add(btnToggleWidget);
 

@@ -284,5 +284,106 @@ namespace SpeedThree
 
         [DllImport("dnsapi.dll", EntryPoint = "DnsFlushResolverCache")]
         public static extern uint DnsFlushResolverCache();
+
+        // ==========================================
+        // Fullscreen Detection Helper (Isolated)
+        // ==========================================
+        private enum QUERY_USER_NOTIFICATION_STATE
+        {
+            QUNS_NOT_PRESENT = 1,
+            QUNS_BUSY = 2,
+            QUNS_RUNNING_D3D_FULL_SCREEN = 3,
+            QUNS_PRESENTATION_MODE = 4,
+            QUNS_ACCEPTS_NOTIFICATIONS = 5,
+            QUNS_QUIET_TIME = 6,
+            QUNS_APP = 7
+        }
+
+        [DllImport("shell32.dll")]
+        private static extern int SHQueryUserNotificationState(out QUERY_USER_NOTIFICATION_STATE pquns);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        private static readonly uint CurrentProcessId = GetCurrentProcessIdSafe();
+
+        private static uint GetCurrentProcessIdSafe()
+        {
+            using (System.Diagnostics.Process p = System.Diagnostics.Process.GetCurrentProcess())
+            {
+                return (uint)p.Id;
+            }
+        }
+
+        public static bool IsFullscreenActiveOnScreen(System.Windows.Forms.Screen targetScreen, IntPtr ignoreHwnd, StringBuilder classBuf)
+        {
+            if (targetScreen == null) return false;
+            try
+            {
+                IntPtr fg = GetForegroundWindow();
+                if (fg == IntPtr.Zero || fg == ignoreHwnd || IsIconic(fg)) return false;
+
+                uint fgPid;
+                GetWindowThreadProcessId(fg, out fgPid);
+                if (fgPid == CurrentProcessId) return false;
+
+                if (classBuf == null) classBuf = new StringBuilder(64);
+                classBuf.Length = 0;
+                int len = GetClassName(fg, classBuf, classBuf.Capacity);
+                if (len > 0)
+                {
+                    string cls = classBuf.ToString();
+                    if (string.Equals(cls, "Progman", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(cls, "WorkerW", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(cls, "Shell_TrayWnd", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(cls, "Shell_SecondaryTrayWnd", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(cls, "DV2ControlHost", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+
+                System.Windows.Forms.Screen fgScreen = System.Windows.Forms.Screen.FromHandle(fg);
+                if (fgScreen == null || !string.Equals(fgScreen.DeviceName, targetScreen.DeviceName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                QUERY_USER_NOTIFICATION_STATE state;
+                if (SHQueryUserNotificationState(out state) == 0)
+                {
+                    if (state == QUERY_USER_NOTIFICATION_STATE.QUNS_RUNNING_D3D_FULL_SCREEN ||
+                        state == QUERY_USER_NOTIFICATION_STATE.QUNS_PRESENTATION_MODE)
+                    {
+                        return true;
+                    }
+                }
+
+                RECT fgRect;
+                if (GetWindowRect(fg, out fgRect))
+                {
+                    System.Drawing.Rectangle b = targetScreen.Bounds;
+                    if (fgRect.Left <= b.Left + 2 &&
+                        fgRect.Top <= b.Top + 2 &&
+                        fgRect.Right >= b.Right - 2 &&
+                        fgRect.Bottom >= b.Bottom - 2)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
     }
 }
